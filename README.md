@@ -1,57 +1,67 @@
 # wpdf
 
-`wpdf` 是面向中文公告的 PDF 解析器。它以页面几何为证据，输出：
+English | [简体中文](README.zh-CN.md)
 
-- `<name>.md`：语义 Markdown
-- `<name>.html`：Visual HTML
-- `<name>.ir.json`：几何层 + 语义层 IR
+`wpdf` is a geometry-driven PDF parser for Chinese corporate disclosures. It treats page geometry as evidence and writes:
 
-## 安装
+- `<name>.md`: semantic Markdown
+- `<name>.html`: visual HTML
+- `<name>.ir.json`: geometry + semantic IR
+
+The parser is built for filings such as SSE announcements and annual reports: native text extraction, ruled-table detection, unruled aligned tables, and optional OCR.
+
+## Requirements
+
+- Python 3.11 or later
+- Core dependencies: `pdfplumber`, `PyMuPDF`, `numpy`, `tqdm`
+- OCR is optional and currently macOS-only, using Apple Vision
+
+## Install
 
 ```bash
 python3 -m pip install -e .
 ```
 
-如需 macOS Vision OCR：
+For macOS Vision OCR:
 
 ```bash
 python3 -m pip install -e '.[ocr]'
 ```
 
-第一期 OCR 仅支持 macOS Vision。
+## Usage
 
-## 用法
+Parse one PDF:
 
 ```bash
 wpdf /path/to/source.pdf --out /path/to/output-dir
 ```
 
-目录批处理：
+Parse every PDF in a directory:
 
 ```bash
 wpdf /path/to/pdf-dir --out /path/to/output-root --workers 4
 ```
 
-OCR 模式：
+OCR modes:
 
 ```bash
-# 默认：按页检测，文字层过少时自动 OCR
+# Default: OCR a page only when the native text layer is too thin
 wpdf source.pdf --ocr auto
 
-# 强制整份 PDF 走 OCR
+# Force OCR for the whole document
 wpdf source.pdf --ocr on
 
-# 关闭 OCR
+# Disable OCR
 wpdf source.pdf --ocr off
 ```
 
-调试输出：
+Write diagnostic files as well:
 
 ```bash
 wpdf source.pdf --out output-dir --debug
 ```
 
-Python 接口：
+Python API:
 
 ```python
 from wpdf import parse_pdf
@@ -59,20 +69,31 @@ from wpdf import parse_pdf
 parse_pdf("source.pdf", out_dir="output-dir", ocr="auto")
 ```
 
-## 模块
+## How it works
+
+```text
+PDF
+  -> facts        native extraction, optional OCR
+  -> lattice      ruled-table detection from lines and rectangles
+  -> IR           normalized page geometry
+  -> semantic     text blocks, tables, TOC, aligned tables
+  -> render       Markdown, visual HTML, optional debug preview
+```
+
+Package layout:
 
 ```text
 src/wpdf/
-  facts/       原生抽取与 OCR 事实
-  lattice/     线网表格识别
-  ir/          raw -> wild 几何编码
-  semantic/    文本、表格、目录、aligned table
-  render/      Markdown / Visual HTML / 对照页
-  pipeline.py  流水线编排
-  cli.py       命令行
+  facts/       native extraction and OCR facts
+  lattice/     ruled-table detection
+  ir/          raw -> wild geometry encoding
+  semantic/    text, tables, TOC, aligned tables
+  render/      Markdown / visual HTML / paired debug view
+  pipeline.py  pipeline orchestration
+  cli.py       command line
 ```
 
-## 输出
+## Output
 
 ```text
 output-dir/
@@ -87,6 +108,8 @@ output-dir/
     assets/
 ```
 
+`--debug` keeps the intermediate `_work/` files. Without it, the main deliverables are the Markdown, HTML, and IR files.
+
 ## License
 
-本项目使用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。
+This project is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
