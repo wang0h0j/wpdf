@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wpdf"
+version = "0.1.0"
+description = "Geometry-driven PDF parser for Chinese disclosures"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = [
+    "pdfplumber",
+    "PyMuPDF",
+    "numpy",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+ocr = [
+    "opencv-python",
+    "pyobjc-framework-Vision",
+    "pyobjc-framework-Quartz",
+    "pyobjc-framework-Cocoa",
+]
+dev = [
+    "pytest",
+]
+
+[project.scripts]
+wpdf = "wpdf.cli:main"
+wpdf-paired-debug = "wpdf.cli:paired_debug_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
